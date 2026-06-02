@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  liforce-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: liforce-app
+    ports:
+      - "5173:5173"
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+    restart: unless-stopped
+    networks:
+      - liforce-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5173"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Nginx reverse proxy for production-grade setup
+  # Uncomment to use nginx as a reverse proxy
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: liforce-nginx
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - ./ssl:/etc/nginx/ssl:ro
+  #   depends_on:
+  #     - liforce-app
+  #   networks:
+  #     - liforce-network
+  #   restart: unless-stopped
+
+networks:
+  liforce-network:
+    driver: bridge
+
+volumes:
+  # Add volume definitions if needed for persistent data
+  # liforce-data:

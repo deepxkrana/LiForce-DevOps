@@ -1,0 +1,26 @@
+# Development environment with hot-reload
+# Usage: docker-compose -f docker-compose.dev.yml up
+
+version: '3.8'
+
+services:
+  liforce-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: liforce-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    networks:
+      - liforce-network
+    command: npm run dev -- --host
+    restart: unless-stopped
+
+networks:
+  liforce-network:
+    driver: bridge
